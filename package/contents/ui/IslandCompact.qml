@@ -26,7 +26,8 @@ MouseArea {
     readonly property real pillHeight: Math.max(Kirigami.Units.iconSizes.small + 6, height - 4)
     readonly property real coverSize: pillHeight - 6
     readonly property bool open: hasMedia && !flashing && (containsMouse || Plasmoid.configuration.alwaysShowTitle)
-    readonly property real titleRoom: open ? Math.min(title.implicitWidth, Kirigami.Units.gridUnit * 12) : 0
+    readonly property real titleScale: Math.max(1, title.font.pixelSize / Kirigami.Units.gridUnit * 0.7)
+    readonly property real titleRoom: open ? Math.min(title.implicitWidth, Kirigami.Units.gridUnit * 12 * titleScale) : 0
     readonly property bool hasSigns: activities.inUse.length > 0 || activities.snapshot
     readonly property bool showPill: hasMedia || flashing || hasSigns || root.cardOpen || Plasmoid.configuration.showWhenNoMedia
 
@@ -133,17 +134,28 @@ MouseArea {
                 }
             }
 
-            Kirigami.Icon {
-                Layout.preferredWidth: Kirigami.Units.iconSizes.small
-                Layout.preferredHeight: Kirigami.Units.iconSizes.small
-                Layout.leftMargin: 4
+            Item {
+                Layout.preferredWidth: island.coverSize
+                Layout.preferredHeight: island.coverSize
                 visible: !island.hasMedia && !island.hasSigns
-                source: "view-media-track"
+
+                Kirigami.Icon {
+                    anchors.centerIn: parent
+                    // the row sits 5px left of the pill's center (3px margin on the left, 13px of
+                    // padding on the right): move the lone icon back
+                    anchors.horizontalCenterOffset: 5
+                    width: Math.round(parent.width * 0.7)
+                    height: width
+                    source: "view-media-track"
+                    fallback: "audio-x-generic"
+                }
             }
 
             Marquee {
                 id: title
                 Layout.preferredWidth: island.titleRoom
+                Layout.preferredHeight: Math.round(island.coverSize * 0.7)
+                font.pixelSize: Math.round(island.coverSize * 0.5)
                 visible: island.titleRoom > 1
                 opacity: island.open ? 1 : 0
                 text: [player.title, player.artists].filter(x => x).join(" · ")
