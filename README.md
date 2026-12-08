@@ -78,6 +78,16 @@ hover **Teal Pill** and click its trash icon.
 | Accent from the cover | yes |
 | In the island: charger, headphones, power profile, snapshot | yes |
 
+## Tests
+
+Run the panel regression tests from the repository root with Qt 6:
+
+```sh
+QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests
+```
+
+The tests use local fixtures for lyrics and artist credits and can run offline.
+
 ## Credits
 
 Based on [PlasMusic Toolbar](https://github.com/ccatterina/plasmusic-toolbar) by Claudio
