@@ -25,9 +25,16 @@ on. It works with every player that speaks MPRIS: Spotify, Elisa, Haruna, mpv, F
   These signs are Teal Pill's own icons, solid and drawn alike, whatever the icon theme.
 - **The cover's color**: the dancing bars and the progress take the cover's color, as the [Catppuccin](https://catppuccin.com) Mocha color of the same
   hue. Every album has its color, always within the palette; gray covers keep teal.
-- **Synced lyrics**: from [lrclib.net](https://lrclib.net), a free and open database. Nothing
-  is sent until you open them; then, while the card is open, the song's title and artist are.
-  The line being sung stays centered and lit.
+- **Synced lyrics** come from [lrclib.net](https://lrclib.net). Open the lyrics in the card
+  to follow the highlighted line, or enable **Show synchronized lyrics in the panel** to see
+  the current line in the pill. The panel option is off by default. Both views look up lyrics
+  by song title and artist. With synced lyrics, the pill keeps a steady width and scrolls long lines in time with the music.
+  It shows the title during instrumental gaps and follows your usual title setting for tracks without synced lyrics.
+  Upcoming words are dimmed. The pill uses word timestamps when available and estimates
+  their timing when only the line has a timestamp.
+- **Featured artists** appear alongside the main artist in the pill and card. An optional
+  MusicBrainz lookup sends the title and artist when the player lists only one artist,
+  and uses the track duration to match the recording.
 
 Made for [Lagoon](https://github.com/elomkdn/lagoon-kde), at home in any Plasma
 theme. In English and French.
@@ -66,6 +73,8 @@ hover **Teal Pill** and click its trash icon.
 | Players to follow, picked among those open | the one playing |
 | Show in the panel when nothing plays | no |
 | Always show the title in the panel, not only on hover | no |
+| Show synchronized lyrics in the panel | no |
+| Look up missing artists on MusicBrainz | no |
 | Accent from the cover | yes |
 | In the island: charger, headphones, power profile, snapshot | yes |
 

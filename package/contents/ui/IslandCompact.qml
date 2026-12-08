@@ -25,9 +25,13 @@ MouseArea {
     // nearly the panel's height, whatever it is: a thin bar must not make a tiny pill
     readonly property real pillHeight: Math.max(Kirigami.Units.iconSizes.small + 6, height - 4)
     readonly property real coverSize: pillHeight - 6
-    readonly property bool open: hasMedia && !flashing && (containsMouse || Plasmoid.configuration.alwaysShowTitle)
-    readonly property real titleScale: Math.max(1, title.font.pixelSize / Kirigami.Units.gridUnit * 0.7)
-    readonly property real titleRoom: open ? Math.min(title.implicitWidth, Kirigami.Units.gridUnit * 12 * titleScale) : 0
+    readonly property string panelLine: root.panelLyricsEnabled ? trackLyrics.currentLine : ""
+    readonly property bool showingLyrics: root.panelLyricsEnabled && trackLyrics.synced
+    readonly property bool open: hasMedia && !flashing && (showingLyrics || containsMouse || Plasmoid.configuration.alwaysShowTitle)
+    // A 32 px panel is the reference size for the standard Plasma font.
+    readonly property real textScale: (pillHeight + 4) / 32
+    readonly property real titleLimit: Kirigami.Units.gridUnit * 12 * Math.max(1, textScale)
+    readonly property real titleRoom: open ? (showingLyrics ? titleLimit : Math.min(title.implicitWidth, titleLimit)) : 0
     readonly property bool hasSigns: activities.inUse.length > 0 || activities.snapshot
     readonly property bool showPill: hasMedia || flashing || hasSigns || root.cardOpen || Plasmoid.configuration.showWhenNoMedia
 
@@ -154,13 +158,27 @@ MouseArea {
             Marquee {
                 id: title
                 Layout.preferredWidth: island.titleRoom
-                Layout.preferredHeight: Math.round(island.coverSize * 0.7)
-                font.pixelSize: Math.round(island.coverSize * 0.5)
-                visible: island.titleRoom > 1
+                font.pointSize: Kirigami.Theme.defaultFont.pointSize * island.textScale
+                font.bold: true
+                horizontalAlignment: overflows ? Text.AlignLeft : Text.AlignHCenter
+                visible: island.titleRoom > 1 && !island.panelLine
                 opacity: island.open ? 1 : 0
-                text: [player.title, player.artists].filter(x => x).join(" · ")
-                scrolling: island.containsMouse
+                readonly property var credit: artistCredits.display
+                text: credit.text
+                scrolling: visible && (island.containsMouse || credit.multiple)
                 Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }
+            }
+
+            PanelLyric {
+                Layout.preferredWidth: island.titleLimit
+                visible: island.open && island.panelLine.length > 0
+                text: island.panelLine
+                cues: trackLyrics.lines[trackLyrics.current]?.cues ?? []
+                font: title.font
+                playing: root.playing
+                position: trackLyrics.position
+                start: trackLyrics.lines[trackLyrics.current]?.time ?? 0
+                end: trackLyrics.lines[trackLyrics.current + 1]?.time ?? trackLyrics.seconds
             }
 
             PlayingBars {
